@@ -22,7 +22,16 @@
   page: false
   status: writing
   status_label: In revision
-  cover: false
+  # Cover published 2026-12-02 alongside The Canyon Within's. The first
+  # artwork Agnès sent was signed "AGNES DEGLON" — no accents, no Fischer —
+  # which beside Canyon's "Agnès Déglon-Fischer" read as two different
+  # authors. She sent a corrected one; that is what is here.
+  cover: the-chaos-within
+  cover_h: 754
+  cover_alt: >-
+    Cover of The Chaos Within: a dirt trail climbing through a sunlit pine
+    forest, the title in cream capitals among the trees and Agnès
+    Déglon-Fischer's name along the foot.
   # Agnès' back-cover copy, given 2026-12-02 — the first approved words this
   # book has had anywhere on the site. The author bio and the
   # agnesdeglonblog.com link that close the printed copy are deliberately not
@@ -70,6 +79,11 @@
   # the old "Agnes Deglon" byline. Hence the slug-based stem, so the two
   # cannot be confused.
   cover: the-canyon-within
+  # Height at 480 wide. The two covers are not the same shape — this one is
+  # 1:1.514, The Chaos Within's is 1:1.571 — so one hardcoded number in the
+  # template reserved the wrong space for one of them and the page jumped as
+  # the image landed. Each carries its own.
+  cover_h: 727
   cover_alt: >-
     Cover of The Canyon Within: a stone trail descending into the Grand Canyon
     at sunrise, the title in white capitals across the sky above a thin

@@ -134,7 +134,7 @@ permalink: /books/
         <div class="book-card__cover">
           {% if book.cover %}
             <img src="{{ '/assets/covers/' | append: book.cover | append: '-480.jpg' | relative_url }}"
-                 width="480" height="727" loading="lazy" decoding="async"
+                 width="480" height="{{ book.cover_h | default: 720 }}" loading="lazy" decoding="async"
                  alt="{{ book.cover_alt }}">
           {% else %}
             {% include cover-placeholder.html book=book %}
