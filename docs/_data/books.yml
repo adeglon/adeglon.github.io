@@ -16,14 +16,39 @@
 - number: One
   title: The Chaos Within
   slug: the-chaos-within
-  page: false                       # nothing true to show yet
+  # Still no page of its own. The rule in books/the-chaos-within.md is that
+  # the page returns when the book has real copy AND a date; it now has the
+  # copy and no date, so the card on /books/ carries it in the meantime.
+  page: false
   status: writing
   status_label: In revision
   cover: false
-  # No line and no blurb. What used to be here was placeholder copy written
-  # from the project notes to lay the page out, never approved by Agnès, and
-  # publicly visible for a while. Removed 2026-09-01. Nothing goes back here
-  # until Agnès writes it.
+  # Agnès' back-cover copy, given 2026-12-02 — the first approved words this
+  # book has had anywhere on the site. The author bio and the
+  # agnesdeglonblog.com link that close the printed copy are deliberately not
+  # here: the reader is already on that site, and the bio is on the landing
+  # page. Her decision, asked and answered.
+  blurb: >-
+    At forty-two, Arielle answers to "Mom" twelve times before eight in the
+    morning. She loves her brilliant, messy husband and her two wild boys, yet
+    somewhere between the lunchboxes and the lost socks, she has lost touch
+    with the woman she used to be. The noise around her is nothing compared to
+    the noise inside.
+  blurb_rest:
+    - >-
+      On an impulse, she signs up for a wilderness course, hoping to learn new
+      skills and spend some time in nature. What she finds is a map she cannot
+      read, several sleepless nights in a tent, and questions she hadn't known
+      she needed answers to.
+    - >-
+      Between rocky trails, snow-covered mountains, and nights beneath the
+      stars, she begins to question the way she has been navigating her own
+      life.
+    - >-
+      The Chaos Within is a funny, tender novel about the invisible load of
+      family life, the rediscovery of self, and the courage to listen to your
+      own voice when everyone else is calling your name.
+  line: Sometimes, the way home starts on a trail.
 
 - number: Two
   title: The Canyon Within
@@ -49,10 +74,15 @@
     Cover of The Canyon Within: a stone trail descending into the Grand Canyon
     at sunrise, the title in white capitals across the sky above a thin
     swash, and Agnes Deglon-Fischer's name along the foot.
-  line: A novel of midlife awakening in the Grand Canyon.
-  # THE APPROVED BACK-COVER COPY, verbatim, and nothing else. The site used to
-  # open with a written-for-the-web line ("Twenty years after The Chaos
-  # Within...") which Agnès says is not accurate; it is gone.
+  # No `line` any more. It read "A novel of midlife awakening in the Grand
+  # Canyon", which the closing paragraph of the new copy now says better and
+  # at more length; printing both put the same claim on the page twice.
+  #
+  # THE APPROVED BACK-COVER COPY, verbatim, and nothing else. Revised by
+  # Agnès 2026-12-02. The site used to open with a written-for-the-web line
+  # ("Twenty years after The Chaos Within...") which Agnès says is not
+  # accurate; it is gone. The author bio and site link that close the printed
+  # copy are left out here, as on The Chaos Within.
   #
   # It also used to sit behind a spoiler disclosure, because this copy gives
   # away where The Chaos Within leaves Arielle. That reasoning expired when
@@ -62,13 +92,21 @@
     At fifty-two, Arielle has spent decades being everything to everyone. Now
     perimenopause is reshaping her body in ways no one warned her about, her
     sons have left home, and the marriage that once held her feels carefully
-    managed rather than loved. The silence inside her grows deeper than the
-    one around her.
+    managed rather than loved. The silence around her is nothing compared to
+    the emptiness inside.
   blurb_rest:
     - >-
-      She descends into the Grand Canyon hoping to find the woman she used to
-      be. What she finds is a stranger on the trail, an ancient way of seeing
-      the body, and a question she hadn't known she was asking.
+      She descends into the Grand Canyon alone, hoping to find herself again.
+      What she finds is a stranger on the trail, an ancient worldview, and a
+      different way of looking at life.
+    - >-
+      Somewhere between the rim and the river, the heat of the switchbacks and
+      the sleepless hours in the dark, she begins to question everything she
+      has been told about this stage of her life.
+    - >-
+      The Canyon Within is a novel of midlife as initiation rather than
+      decline, of the empty nest as an opening, the body as messenger, and the
+      awakening that comes when a woman finally listens to herself.
 
 - number: Three
   title: The Creation Within

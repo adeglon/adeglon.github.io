@@ -114,13 +114,20 @@ permalink: /books/
       a plan. The chronology is a note at the foot of the section instead.
     {%- endcomment %}
     {%- comment %}
-      ONLY the published book gets a card. The other two are named in a line
-      below and nothing more: they have no artwork, no date and no approved
-      copy, and three black tiles in a row read as three things missing rather
-      than as a trilogy in progress. Give a book a card when there is
-      something true to put on it.
+      A CARD FOR EVERY BOOK THAT HAS COPY, 2026-12-02. The rule has always
+      been "give a book a card when there is something true to put on it" —
+      until now only The Canyon Within qualified. Agnes has written The Chaos
+      Within's back-cover copy, so it earns one too.
+
+      The test is the blurb, not a hand-kept list: when The Creation Within
+      gets copy it gets a card, with no edit here. The lead book still leads,
+      whatever order the array is in, so a reader meets the one they can
+      actually have first.
     {%- endcomment %}
-    {%- assign shelf = site.data.books | where: "lead", true %}
+    {%- assign with_copy  = site.data.books | where_exp: "b", "b.blurb" %}
+    {%- assign leads      = with_copy | where: "lead", true %}
+    {%- assign followers  = with_copy | where_exp: "b", "b.lead != true" %}
+    {%- assign shelf      = leads | concat: followers %}
 
     {% for book in shelf %}
       <article class="book-card" id="{{ book.slug }}">
@@ -147,6 +154,13 @@ permalink: /books/
           {%- for para in book.blurb_rest %}
           <p class="book-card__blurb">{{ para }}</p>
           {%- endfor %}
+          {%- comment %}
+            The closing line, where the copy has one. The Chaos Within has no
+            page of its own, so without this its last line ("Sometimes, the
+            way home starts on a trail") would exist in the data and appear
+            nowhere.
+          {%- endcomment %}
+          {%- if book.line %}<p class="book-card__blurb"><em>{{ book.line }}</em></p>{% endif %}
         </div>
       </article>
     {% endfor %}
@@ -157,12 +171,19 @@ permalink: /books/
       frame. site.data.books stays in story order precisely so this prints
       correctly without a second list to keep in step.
     {%- endcomment %}
-    {%- assign coming = site.data.books | where_exp: "b", "b.lead != true" %}
+    {%- comment %}
+      Only the books with no card of their own. Listing a book here that is
+      already shown in full above said "being written" about something the
+      reader had just read the blurb for.
+    {%- endcomment %}
+    {%- assign coming = site.data.books | where_exp: "b", "b.blurb == nil" %}
     <p class="chronology">
+      {%- if coming.size > 0 %}
       <span class="label">Also in the series</span>
       {%- for book in coming %}
       <em>{{ book.title }}</em>{% unless forloop.last %} and {% endunless %}
-      {%- endfor %} are being written.
+      {%- endfor %} {% if coming.size == 1 %}is{% else %}are{% endif %} being written.
+      {%- endif %}
       In Arielle's own chronology the three run
       {%- for book in site.data.books %}
       {{ book.title }}{% unless forloop.last %}, then {% endunless %}
