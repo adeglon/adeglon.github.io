@@ -2520,6 +2520,9 @@ dem-agent {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-3);
+  /* On a phone the pill, Stop and the voice menu do not fit on one line, and
+     without this they pushed the page 80px wider than the screen. */
+  flex-wrap: wrap;
 }
 .listen__btn {
   display: inline-flex;
@@ -2571,3 +2574,26 @@ dem-agent {
 .listen__stop:focus-visible { opacity: 1; }
 .listen__stop[hidden] { display: none; }
 .listen[hidden] { display: none; }
+
+/* The voice menu. What a machine has installed varies enormously, so a reader
+   who dislikes the default can change it mid-sentence. It appears only while
+   something is playing - on an untouched page the line is one pill and a
+   date, which is all it should be. */
+.listen__voice { display: inline-flex; align-items: center; }
+.listen__voice[hidden] { display: none; }
+.listen__select {
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  padding: 0.15em 0.2em;
+  max-width: 10rem;
+  cursor: pointer;
+  opacity: 0.8;
+}
+@media (max-width: 30rem) { .listen__select { max-width: 8.5rem; } }
+.listen__select:hover, .listen__select:focus-visible { opacity: 1; }

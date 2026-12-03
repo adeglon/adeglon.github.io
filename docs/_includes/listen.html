@@ -26,6 +26,10 @@
     <span data-listen-label>Listen</span>
   </button>
   <button type="button" class="listen__stop" data-listen-stop hidden>Stop</button>
+  <label class="listen__voice" data-listen-voicewrap hidden>
+    <span class="visually-hidden">Voice</span>
+    <select class="listen__select" data-listen-voice disabled></select>
+  </label>
 </div>
 
 <script>
@@ -45,6 +49,8 @@
   var label = root.querySelector('[data-listen-label]');
   var iPlay = root.querySelector('[data-icon="play"]');
   var iPause= root.querySelector('[data-icon="pause"]');
+  var menu  = root.querySelector('[data-listen-voice]');
+  var menuW = root.querySelector('[data-listen-voicewrap]');
 
   /* ---------------------------------------------------------------------
      HOW THINGS ARE SAID. Applied to the spoken copy only; the page itself is
@@ -79,15 +85,21 @@
      prose and are left out. */
   function collect() {
     var out = [], h1 = document.querySelector('article h1');
-    if (h1) out.push(h1.textContent);
+    if (h1) out.push({ text: h1.textContent, gap: 700 });
     var prose = document.querySelector('.prose');
     if (!prose) return out;
-    var nodes = prose.querySelectorAll('p, h2, h3, h4, li');
+    /* hr is in the walk only to be counted: a scene break is a silence, and
+       without one the voice runs two scenes together. */
+    var nodes = prose.querySelectorAll('p, h2, h3, h4, li, hr');
+    var pending = 0;
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
+      if (el.tagName === 'HR') { pending = 900; continue; }
       if (el.className && el.className.indexOf('caption') > -1) continue;
-      var t = el.textContent.replace(/\s+/g, ' ').trim();
-      if (t) out.push(t);
+      var s = el.textContent.replace(/\s+/g, ' ').trim();
+      if (!s) continue;
+      out.push({ text: s, gap: 380, lead: pending });
+      pending = 0;
     }
     return out;
   }
@@ -109,67 +121,159 @@
     return out;
   }
   function chunk(blocks) {
-    var out = [];
+    var flat = [];
     for (var b = 0; b < blocks.length; b++) {
-      var sentences = say(blocks[b]).match(/[^.!?]+[.!?]*\s*/g) || [say(blocks[b])];
-      var buf = '';
+      var raw = say(blocks[b].text);
+      var sentences = raw.match(/[^.!?]+[.!?]*\s*/g) || [raw];
+      var pieces = [], buf = '';
       for (var s = 0; s < sentences.length; s++) {
-        if (buf && (buf + sentences[s]).length > MAX) { out.push(buf.trim()); buf = sentences[s]; }
+        if (buf && (buf + sentences[s]).length > MAX) { pieces.push(buf.trim()); buf = sentences[s]; }
         else buf += sentences[s];
       }
-      if (buf.trim()) out.push(buf.trim());
+      if (buf.trim()) pieces.push(buf.trim());
+      var split = [];
+      for (var q = 0; q < pieces.length; q++) split = split.concat(splitLong(pieces[q]));
+      split = split.filter(function (x) { return /[A-Za-z0-9]/.test(x); });
+      for (var k = 0; k < split.length; k++) {
+        flat.push({
+          text: split[k],
+          lead: k === 0 ? (blocks[b].lead || 0) : 0,
+          gap:  k === split.length - 1 ? (blocks[b].gap || 0) : 0
+        });
+      }
     }
-    var flat = [];
-    for (var i = 0; i < out.length; i++) flat = flat.concat(splitLong(out[i]));
-    return flat.filter(function (t) { return /[A-Za-z0-9]/.test(t); });
+    return flat;
   }
 
   var blocks = collect();
   if (!blocks.length) return;
   var chunks = chunk(blocks), counts = chunks.map(function (c) {
-    return c.split(/\s+/).length;
+    return c.text.split(/\s+/).length;
   });
 
   function minutesFrom(i) {
     var w = 0;
     for (var k = i; k < counts.length; k++) w += counts[k];
-    return Math.max(1, Math.round(w / 150));
+    return Math.max(1, Math.round(w / 140));
   }
 
   /* ------------------------------------------------------------------- */
   var index = 0, playing = false, voice = null, beat = null;
 
-  function pickVoice() {
-    var all = synth.getVoices(), en = [];
-    for (var i = 0; i < all.length; i++) if (/^en/i.test(all[i].lang)) en.push(all[i]);
-    if (!en.length) return null;
-    var pref = ['Samantha', 'Google US English', 'Microsoft Aria', 'Microsoft Jenny',
-                'Microsoft Zira', 'Karen', 'Serena', 'Moira', 'Daniel'];
-    for (var p = 0; p < pref.length; p++)
-      for (var v = 0; v < en.length; v++)
-        if (en[v].name.indexOf(pref[p]) > -1) return en[v];
-    for (var l = 0; l < en.length; l++) if (en[l].localService) return en[l];
-    return en[0];
+  /* ---------------------------------------------------------------------
+     CHOOSING A VOICE. What a machine has installed varies enormously, and
+     the gap between the best and the worst is the whole difference between
+     "I could listen to this" and "ugh". A Mac ships forty-odd English
+     voices, most of which are novelties from 1995 (Bubbles, Zarvox, Bad
+     News) and must never be chosen; its default, Samantha, is a compact
+     voice and sounds like one. Chrome adds Google's network voices, which
+     are markedly better, and anyone who has downloaded a Premium or
+     Enhanced voice has something better still.
+
+     So voices are scored rather than matched by name, best first, and the
+     joke voices are scored out of reach. The reader can override the
+     result from the menu beside the button; that choice is remembered.
+     --------------------------------------------------------------------- */
+  var JUNK = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Junior|Kathy|Organ|Ralph|Fred|Superstar|Trinoids|Whisper|Wobble|Zarvox|Grandma|Grandpa|Deranged|Hysterical|Princess|Alice)\b/i;
+  var GOOD = /^(Samantha|Daniel|Karen|Moira|Tessa|Rishi|Serena|Allison|Ava|Zoe|Susan|Evan|Nicky|Aaron|Joelle|Noelle)\b/i;
+
+  function score(v) {
+    var n = v.name, s = 0;
+    if (JUNK.test(n)) return -1;
+    if (/Premium/i.test(n))                      s += 100;
+    else if (/Enhanced/i.test(n))                s += 80;
+    else if (/Siri/i.test(n))                    s += 70;
+    else if (/^Google (US|UK) English/.test(n))  s += 60;
+    else if (/^Microsoft (Aria|Jenny|Guy|Libby)/.test(n)) s += 55;
+    else if (GOOD.test(n))                       s += 30;
+    if (/^en-US/i.test(v.lang)) s += 6;
+    if (/^en-GB/i.test(v.lang)) s += 3;
+    return s;
   }
+
+  function usable() {
+    var all = synth.getVoices(), out = [];
+    for (var i = 0; i < all.length; i++)
+      if (/^en/i.test(all[i].lang) && score(all[i]) >= 0) out.push(all[i]);
+    out.sort(function (a, b) { return score(b) - score(a); });
+    return out;
+  }
+
+  var STORE = 'listen-voice';
+  function remembered() {
+    try { return window.localStorage.getItem(STORE); } catch (e) { return null; }
+  }
+  function remember(name) {
+    try { window.localStorage.setItem(STORE, name); } catch (e) {}
+  }
+
+  function pickVoice() {
+    var list = usable();
+    if (!list.length) return null;
+    var want = remembered();
+    if (want) for (var i = 0; i < list.length; i++) if (list[i].name === want) return list[i];
+    return list[0];
+  }
+
+  function fillMenu() {
+    var list = usable();
+    if (list.length < 2) { return; }
+    menu.innerHTML = '';
+    for (var i = 0; i < list.length; i++) {
+      var o = document.createElement('option');
+      o.value = list[i].name;
+      o.textContent = list[i].name.replace(/\s*\(English \([^)]*\)\)/, '');
+      if (voice && list[i].name === voice.name) o.selected = true;
+      menu.appendChild(o);
+    }
+    menu.disabled = false;
+  }
+
   voice = pickVoice();
+  fillMenu();
   if (typeof synth.onvoiceschanged !== 'undefined')
-    synth.onvoiceschanged = function () { if (!playing) voice = pickVoice(); };
+    synth.onvoiceschanged = function () {
+      /* Chrome fills the list asynchronously, so the first pick can happen
+         before the good voices have arrived. */
+      if (playing) return;
+      voice = pickVoice();
+      fillMenu();
+    };
+
+  menu.addEventListener('change', function () {
+    var list = usable();
+    for (var i = 0; i < list.length; i++)
+      if (list[i].name === menu.value) { voice = list[i]; remember(voice.name); break; }
+    if (playing) { synth.cancel(); speak(index); }   /* hear it immediately */
+  });
+
+  /* el.hidden is defined on HTMLElement, not on SVGElement: assigning it to an
+     <svg> sets a stray JavaScript property and never touches the attribute CSS
+     matches on, so the play triangle stayed up all through playback. Toggle
+     the attribute itself and it works for every kind of element. */
+  function show(el, on) {
+    if (on) el.removeAttribute('hidden');
+    else el.setAttribute('hidden', '');
+  }
 
   function paint(state) {
     var left = minutesFrom(index);
     if (state === 'playing') {
       label.textContent = 'Pause · ' + left + ' min left';
       btn.setAttribute('aria-label', 'Pause. About ' + left + ' minutes left.');
-      iPlay.hidden = true; iPause.hidden = false; stopB.hidden = false;
+      show(iPlay, false); show(iPause, true); show(stopB, true);
+      show(menuW, !menu.disabled);
     } else if (state === 'paused') {
       label.textContent = 'Resume · ' + left + ' min left';
       btn.setAttribute('aria-label', 'Resume. About ' + left + ' minutes left.');
-      iPlay.hidden = false; iPause.hidden = true; stopB.hidden = false;
+      show(iPlay, true); show(iPause, false); show(stopB, true);
+      show(menuW, !menu.disabled);
     } else {
       label.textContent = 'Listen · ' + minutesFrom(0) + ' min';
       btn.setAttribute('aria-label', 'Listen to this essay, about ' +
                        minutesFrom(0) + ' minutes.');
-      iPlay.hidden = false; iPause.hidden = true; stopB.hidden = true;
+      show(iPlay, true); show(iPause, false); show(stopB, false);
+      show(menuW, false);
     }
   }
 
@@ -188,10 +292,17 @@
     if (i >= chunks.length) { halt(); return; }
     index = i;
     paint('playing');
-    var u = new SpeechSynthesisUtterance(chunks[i]);
+    var u = new SpeechSynthesisUtterance(chunks[i].text);
     if (voice) { u.voice = voice; u.lang = voice.lang; }
-    u.rate = 0.95;
-    u.onend = function () { if (playing) speak(i + 1); };
+    /* Slower than the default. These are essays, not announcements, and the
+       quiet ones in particular were being rushed. */
+    u.rate = 0.9;
+    u.onend = function () {
+      if (!playing) return;
+      var after = chunks[i].gap + (chunks[i + 1] ? chunks[i + 1].lead : 0);
+      if (after) setTimeout(function () { if (playing) speak(i + 1); }, after);
+      else speak(i + 1);
+    };
     u.onerror = function (e) {
       if (playing && e.error !== 'interrupted' && e.error !== 'canceled') speak(i + 1);
     };
@@ -227,7 +338,7 @@
   window.addEventListener('beforeunload', halt);
 
   paint('idle');
-  root.hidden = false;
+  show(root, true);
   }
   if (document.readyState === 'loading')
     document.addEventListener('DOMContentLoaded', boot);
