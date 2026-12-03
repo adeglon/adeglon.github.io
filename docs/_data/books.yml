@@ -83,6 +83,13 @@
   # 1:1.514, The Chaos Within's is 1:1.571 — so one hardcoded number in the
   # template reserved the wrong space for one of them and the page jumped as
   # the image landed. Each carries its own.
+  #
+  # The mismatch is NOT a trim-size problem, which is what it looked like at
+  # first: both files are screenshots Agnès took of the covers, cropped by
+  # hand and so by slightly different amounts. Neither has a border to trim,
+  # and forcing them to a common ratio would mean cutting into the artwork,
+  # so they stay as they are. Replace both with the designer's original
+  # exports when they arrive and these two numbers go with them.
   cover_h: 727
   cover_alt: >-
     Cover of The Canyon Within: a stone trail descending into the Grand Canyon
