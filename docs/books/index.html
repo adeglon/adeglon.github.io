@@ -43,20 +43,30 @@ permalink: /books/
 
     So: the same three-abreast shape as /blog/, but with covers rather than
     photographs, and each door jumps to its own section further down this
-    page instead of to another page. The novels have no cover before the
-    reveal, so that door takes the night tile and the diamond - the same mark
-    the landing page uses - never a grey box pretending to be a picture.
+    page instead of to another page.
+
+    The novels' door showed the night tile and the diamond while there was no
+    cover to show - never a grey box pretending to be a picture. The Canyon
+    Within's cover is published now, so the door shows it, and beside two real
+    covers an empty black panel had started to read as a broken image. The
+    condition stays: unset `cover` on the lead novel and the tile comes back.
   {%- endcomment %}
   <section class="page section section--tight" aria-label="The books, in short">
     <ul class="bookdoors">
       {%- assign kids = site.data.published.series | first %}
       {%- assign guide = site.data.published.standalone | first %}
+      {%- assign lead_novel = site.data.books | where: "lead", true | first %}
       <li class="bookdoor">
         <a class="bookdoor__link" href="#within">
-          <span class="bookdoor__frame bookdoor__frame--night">
+          <span class="bookdoor__frame{% unless lead_novel.cover %} bookdoor__frame--night{% endunless %}">
+            {%- if lead_novel.cover %}
+            <img src="{{ '/assets/covers/' | append: lead_novel.cover | append: '-480.jpg' | relative_url }}"
+                 alt="" loading="lazy" decoding="async">
+            {%- else %}
             <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
               <path d="M16 7 L25 16 L16 25 L7 16 Z" fill="none" stroke="#C9A05C" stroke-width="1.6"/>
               <path d="M16 12.5 L19.5 16 L16 19.5 L12.5 16 Z" fill="#C9A05C"/></svg>
+            {%- endif %}
           </span>
           <span class="bookdoor__name">The Within Series</span>
           <span class="bookdoor__line">Three standalone novels — <em>The Canyon Within</em> first</span>
@@ -117,7 +127,7 @@ permalink: /books/
         <div class="book-card__cover">
           {% if book.cover %}
             <img src="{{ '/assets/covers/' | append: book.cover | append: '-480.jpg' | relative_url }}"
-                 width="480" height="721" loading="lazy" decoding="async"
+                 width="480" height="727" loading="lazy" decoding="async"
                  alt="{{ book.cover_alt }}">
           {% else %}
             {% include cover-placeholder.html book=book %}

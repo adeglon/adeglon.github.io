@@ -1,10 +1,15 @@
-# Cover artwork and the canyon photography are under embargo until the cover
-# reveal. They live in ~/Documents/Github/Design/assets/ and the *-hold folders.
+# The canyon photography is still under embargo. It lives in
+# ~/Documents/Github/Design/assets/ and the *-hold folders.
 #
-# This file exists because they were once re-committed by accident: the mount
+# This file exists because it was once re-committed by accident: the mount
 # used by the Cowork session cannot delete files, so `git reset --hard` left
-# them on disk as untracked files, and a later `git add -A` swept them back in.
-docs/assets/covers/
+# the images on disk as untracked, and a later `git add -A` swept them back in.
+#
+# COVERS WERE UNIGNORED 2026-12-02, when Agnes published The Canyon Within's
+# cover ahead of the 8 December reveal. The photography line stays, and it is
+# the one that matters most: assets/photography/canyon-hero-* IS the cover
+# image without its lettering, so committing it would give away any cover that
+# has not been revealed yet. Keep this line until Agnes says otherwise.
 docs/assets/photography/
 
 .DS_Store

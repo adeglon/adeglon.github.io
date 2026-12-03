@@ -20,7 +20,7 @@ layout: default
                      {{ '/assets/covers/' | append: book.cover | append: '-480.jpg' | relative_url }} 480w,
                      {{ '/assets/covers/' | append: book.cover | append: '-720.jpg' | relative_url }} 720w"
              sizes="(max-width: 40rem) 11rem, 12rem"
-             width="480" height="721" decoding="async"
+             width="480" height="727" decoding="async"
              alt="{{ book.cover_alt }}">
       {% else %}
         {% include cover-placeholder.html book=book %}

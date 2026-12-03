@@ -39,10 +39,16 @@
   # `release`, so there is exactly one date on the site and this is it.
   release: 2027-03-03
   release_label: "March 3, 2027"
-  cover: false                     # artwork held back for the cover reveal
+  # Published 2026-12-02, six days before the planned 8 December reveal, at
+  # Agnes' decision. This is the FINAL artwork, not the comp that sits in
+  # Design/assets/covers/canyon-cover-*: that one still carries a subtitle and
+  # the old "Agnes Deglon" byline. Hence the slug-based stem, so the two
+  # cannot be confused.
+  cover: the-canyon-within
   cover_alt: >-
-    Cover of The Canyon Within: sunrise over the Grand Canyon, the title in
-    white capitals across the sky.
+    Cover of The Canyon Within: a stone trail descending into the Grand Canyon
+    at sunrise, the title in white capitals across the sky above a thin
+    swash, and Agnes Deglon-Fischer's name along the foot.
   line: A novel of midlife awakening in the Grand Canyon.
   # THE APPROVED BACK-COVER COPY, verbatim, and nothing else. The site used to
   # open with a written-for-the-web line ("Twenty years after The Chaos
