@@ -80,12 +80,28 @@ og_image: /assets/hero/hero-ridge-og-1200.jpg
       <a class="door__head" href="{{ '/books/' | relative_url }}">
         <span class="door__name">Books</span></a>
       <ul class="facets">
+        {%- comment %}
+          THE COVER, 2026-12-06. This tile carried the night ground and the
+          diamond while there was no artwork to show. The Canyon Within's
+          cover is published, so the novels now stand on the pale ground with
+          a shadow like the other two facets, and the Books door shows three
+          real things rather than two and a placeholder.
+
+          Still conditional: unset the lead novel's `cover` and the tile
+          comes back on its own.
+        {%- endcomment %}
+        {%- assign lead_novel = site.data.books | where: "lead", true | first %}
         <li>
           <a class="facet" href="{{ '/books/#within' | relative_url }}">
-            {%- comment %} No artwork before the cover reveal: the night tile
-            and the diamond, never a grey box. {% endcomment %}
+            {%- if lead_novel.cover %}
+            <span class="facet__frame facet__frame--covers">
+              <img class="facet__cover"
+                   src="{{ '/assets/covers/' | append: lead_novel.cover | append: '-300.jpg' | relative_url }}"
+                   alt="" loading="lazy" decoding="async"></span>
+            {%- else %}
             <span class="facet__frame facet__frame--night">
               <svg class="facet__mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path d="M16 7 L25 16 L16 25 L7 16 Z" fill="none" stroke="#C9A05C" stroke-width="1.6"/><path d="M16 12.5 L19.5 16 L16 19.5 L12.5 16 Z" fill="#C9A05C"/></svg></span>
+            {%- endif %}
             <span class="facet__name">Novels</span>
             <span class="facet__line">The Within Series</span>
           </a>
